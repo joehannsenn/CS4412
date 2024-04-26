@@ -398,8 +398,6 @@ class TSPSolver:
 
 		return results
 		
-		
-
 	def fancy( self,time_allowance=60.0 ):
 		"""Dynamic programming algorithm to solve TSP (Held–Karp algorithm)"""
 		cities:list[City] = self._scenario.getCities() #pointer
@@ -412,13 +410,11 @@ class TSPSolver:
 
 		self.t1 = time.time()
 		all_subsets = []
-		for r in range(len(city_indices)+1): #generate all possible subsets beforehand
+		for r in range(len(city_indices)+1): #generate all possible subsets beforehand -> 2^n-1
 			if time.time() - self.t1 > time_allowance: return self.failedReturn()
 			all_subsets.extend(list(itertools.combinations(city_indices, r)))
 
 		all_subsets = [list(subset) for subset in all_subsets]  # Convert tuples to lists
-		
-
 		subsetTable:list[list[int]] = [[math.inf] * (len(cities)+1) for n in range(0,len(all_subsets))] #initialize subsetTable
 
 		for i in range(0, len(all_subsets)):
@@ -426,14 +422,10 @@ class TSPSolver:
 			subsetDict[tuple(subsetTable[i][0])] = i #keep track of the subsets location using a tuple as a key
 
 		subsetTable[0][1] = 0
-
-		subsetDict[subsetTable[0][1]] = 0
 		self.subsetTable_copy = copy.deepcopy(subsetTable)
 
-		
-
-		for i in range(1, len(subsetTable)): #iterate through all subsets
-			for j in range(0, len(subsetTable[i][0])):
+		for i in range(1, len(subsetTable)): #iterate through all subsets 2^n-1
+			for j in range(0, len(subsetTable[i][0])): #
 				if time.time() - self.t1 > time_allowance: return self.failedReturn()
 				subset_copy:list[int] = copy.deepcopy(subsetTable[i][0])
 				subset_copy.remove(subset_copy[j])
@@ -444,8 +436,7 @@ class TSPSolver:
 		#get the final cost back to the start
 		last_subset:list[int] = self.subsetTable_copy[len(self.subsetTable_copy)-1][0]
 		min_val:int = subsetTable[-1][last_subset[0]+1] + costMatrix[last_subset[0]][0]
-		min_index = 0
-		k:int = -1
+		min_index = last_subset[0]
 		for i in range(1, len(last_subset)):
 			current_val:int = subsetTable[-1][last_subset[i]+1] + costMatrix[last_subset[i]][0]
 			if current_val < min_val:
